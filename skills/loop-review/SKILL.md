@@ -5,9 +5,8 @@ description: >-
   la tarea activa (código, y diseño/a11y si es de UI), vuelca los hallazgos en
   .loop/review-log.md y devuelve solo un resumen. Trigger vía project-loop tras
   code-exec, o "revisá la tarea".
-model: sonnet
+model: opus
 effort: medium
-context: fork
 ---
 
 # loop-review — Etapa (7) Revisión

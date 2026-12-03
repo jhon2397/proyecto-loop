@@ -78,7 +78,7 @@ Dispara la skill correspondiente y, al volver, relee `state.md` y continúa:
 | reglas | `loop-rules` (saltear si `.claude/rules/` ya tiene contenido) | ejecucion |
 | ejecucion | `code-exec` (siguiente tarea) | revision |
 | revision | `loop-review` (subagente: `engineering:code-review` y, si la tarea es de UI, los revisores de diseño/a11y) → hallazgos a `review-log.md` | test |
-| test | `loop-verify` | correccion si rojo · si verde y la tarea toca auth/tenant/dinero/secretos → seguridad · si no, cerrar tarea |
+| test | `loop-verify` | correccion si rojo · si verde y la tarea es `senior` o toca auth/tenant/dinero/secretos → seguridad · si no, cerrar tarea |
 | seguridad | `loop-security` | correccion si hay hallazgos, si no cerrar tarea |
 | correccion | `fix-loop` | test (reverificar) |
 | entrega-bloqueada | — **alto**: no queda tarea ejecutable, pero hay `[d]`, `[!]` o decisiones abiertas. Listá qué bloquea y qué hace falta para destrabarlo | ejecucion o test cuando algo se destrabe · entrega cuando no quede nada |
@@ -93,6 +93,34 @@ Dispara la skill correspondiente y, al volver, relee `state.md` y continúa:
   salda aparte.
 - **Revisión secuencial, no simultánea:** la hace `loop-review` dentro de su subagente,
   un revisor por vez, con output a `review-log.md`. Vos recibís solo el resumen.
+
+## 1.b El departamento: qué modelo corre cada tarea
+El plan le pone a cada tarea un `nivel`. Ese nivel decide con qué modelo se implementa,
+se corrige y se revisa. Una tarea sin `nivel` es `estandar`.
+
+| Nivel | Implementa y corrige | Revisa |
+|-------|----------------------|--------|
+| `junior` | haiku | sonnet |
+| `estandar` | sonnet | opus |
+| `senior` | opus | opus, y la tarea pasa siempre por `seguridad` |
+
+**`code-exec`, `fix-loop` y `loop-review` las despachás con la herramienta Agent, nunca
+con Skill.** El modelo de una skill está fijo en su encabezado; el de un subagente se
+elige al lanzarlo (medido: un subagente lanzado con `model: haiku` corre en haiku aunque
+la skill que invoca declare otro modelo). Cada despacho es una llamada:
+
+- `subagent_type: general-purpose` y `model:` el de la tabla para esa etapa y ese nivel.
+- El prompt, tal cual: `Tu primera acción es invocar con la herramienta Skill la skill
+  <etapa>, con este argumento: <el que le pasarías a la etapa>. Seguila de punta a
+  punta. Tu respuesta final es la plantilla que esa skill fija, y nada más.` La etapa
+  va con su nombre completo: `proyecto-loop:code-exec`, `proyecto-loop:fix-loop` o
+  `proyecto-loop:loop-review`.
+
+Invocadas con Skill corren en este hilo: terminás implementando vos y el contexto de la
+tarea se queda acá el resto de la corrida.
+
+Las demás etapas se disparan con Skill, como siempre, y corren con el modelo de su
+encabezado. El reparto completo está en `${CLAUDE_PLUGIN_ROOT}/references/departamento.md`.
 
 ## 2. Estética y diseño (de primera clase, no incidental)
 - El **design system** se construye temprano (primera tarea de UI) y se documenta en
@@ -126,7 +154,7 @@ trabajo a mano**: es un error de empaquetado del arsenal. Pará y reportalo.
 - **No leas** logs de test, `review-log.md` completo ni diffs en este hilo. Si necesitás
   un dato puntual (un id de hallazgo, la etapa), leé `state.md` o hacé un `grep` dirigido.
 - No re-narres lo que hizo cada etapa: una línea en la bitácora de `state.md` alcanza.
-- Cada etapa forkeada responde con una **plantilla fija** de campos de una línea. Si una
+- Cada etapa que corre en subagente responde con una **plantilla fija** de campos de una línea. Si una
   devuelve más que eso, trabajá con los campos y no copies el resto a la bitácora ni a
   los argumentos de la etapa siguiente.
 - **`loop-security` es de solo lectura.** Sus líneas de hallazgo las registrás vos en
@@ -148,6 +176,10 @@ cuenta: el reporte de entrega lee solo `review-log.md`, así que la línea la ag
   skill que la tarea pedía (diseño, motion o `superpowers:test-driven-development`).
 - **`code-exec` sin `ponytail:ponytail`** en la lista: misma línea; quedó sin evaluar si
   el cambio de la tarea es el mínimo que la resuelve.
+- **Una respuesta de `code-exec` o `fix-loop` sin su plantilla**: el subagente no invocó
+  la etapa y trabajó por su cuenta. Agregá
+  `NO VERIFICADO — <etapa> no se invocó en <tarea>: la corrió un subagente sin la skill.`
+  y seguí: la revisión y el test pasan igual.
 - **Nunca copies a la bitácora el nombre de una skill que no esté en esa línea.** Un
   resumen que dice "revisó code-review (inline)" describe una revisión propia del agente.
 
@@ -171,11 +203,11 @@ Si el usuario te autoriza explícitamente una tarea operativa, **delegala a un s
 (herramienta Agent) con el encargo exacto y pedile un resumen corto. En este hilo quedan
 el encargo y el resultado, no los comandos.
 
-**El código de una tarea del plan lo escribe `code-exec`, siempre.** La herramienta Agent
-es para tareas operativas, no un atajo para implementar ni para hacer dos tareas a la
-vez: una tarea implementada por un subagente genérico se saltea el test primero, las
-skills de diseño y la línea `Skills invocadas:` (medido: 104 llamadas sin ninguna de las
-tres). Si el usuario pide varias cosas juntas, van una después de la otra por el ciclo.
+**El código de una tarea del plan lo escribe `code-exec`, siempre**, despachada como dice
+la sección 1.b. Un subagente con el encargo escrito a mano no es un atajo para
+implementar ni para hacer dos tareas a la vez: sin la skill se saltea el test primero,
+las skills de diseño y la línea `Skills invocadas:` (medido: 104 llamadas sin ninguna de
+las tres). Si el usuario pide varias cosas juntas, van una después de la otra por el ciclo.
 
 Si después de eso no queda nada ejecutable, poné **etapa = `entrega-bloqueada`** y hacé
 el alto de la tabla. No inventes otro nombre de etapa: lo que no está en la enumeración
@@ -188,11 +220,25 @@ de `state.md` no lo entiende la próxima corrida.
   agente `dev-substrate:deep-debugger` (herramienta Agent) con la tarea, el error
   principal y las rutas de los logs. Pedile solo causa raíz, evidencia (`file:line`) y
   fix propuesto, en pocas líneas. El agente es de solo lectura: **vos** guardás esa
-  respuesta en `.loop/diagnostico-<TAREA>.md`, que `fix-loop` lee al arrancar. Es la única vuelta que paga opus: las anteriores ya
+  respuesta en `.loop/diagnostico-<TAREA>.md`, que `fix-loop` lee al arrancar. Se paga recién acá porque las vueltas anteriores ya
   descartaron lo obvio.
-- **`iteracion = 3` y sigue en rojo → detente.** Marcá la tarea `[!]` y reportá al
-  usuario el bloqueo (hallazgos abiertos, último error de test, diagnóstico de
-  `deep-debugger`). No hay cuarta vuelta automática.
+- **`iteracion = 3` y sigue en rojo → decide el gerente.** Lanzá el agente
+  `dev-substrate:architect` con `model: fable` (herramienta Agent; es de solo lectura) y
+  pasale la tarea, los ids de los hallazgos abiertos, el último error de test y la ruta
+  de `.loop/diagnostico-<TAREA>.md`. Pedile una sola línea de decisión y, debajo, lo
+  mínimo para aplicarla:
+  - `replantear` + el enfoque nuevo en pocas líneas → agregalo a
+    `.loop/diagnostico-<TAREA>.md` y despachá **un** `fix-loop` más, en opus. Si el test
+    vuelve rojo, la tarea queda `[!]`.
+  - `partir` + las subtareas, cada una con su `done`, sus tests y su `nivel` →
+    reemplazá la tarea en `plan.md` por esas subtareas, poné `iteracion` en 0 y seguí
+    con la primera.
+  - `bloquear` + la decisión que hace falta → marcá la tarea `[!]` y reportá el bloqueo
+    (hallazgos abiertos, último error de test, diagnóstico de `deep-debugger`).
+
+  El gerente decide **una vez por tarea**: no hay otra vuelta automática después de la
+  suya. Si el entorno rechaza `model: fable`, relanzalo con opus y anotá en la bitácora
+  `gerente en opus`.
 
 ## 4. Cierre
 - Cuando no quedan tareas `[ ]` en `plan.md`, antes de nada verificá que **no quede
@@ -212,6 +258,12 @@ de `state.md` no lo entiende la próxima corrida.
   anotados; no bloquean la entrega. Sugerí además `ponytail:ponytail-audit` para auditar
   el repo entero antes de entregar: la corre una persona, no vos, porque lee todo el
   repo y eso no entra en este hilo.
+- **Pedile el visto bueno al gerente antes de escribir el reporte.** Mismo agente y
+  mismo modelo que en la sección 3 (`dev-substrate:architect`, `model: fable`). Pasale
+  las rutas de `.loop/plan.md` y `.loop/review-log.md` y la lista de atajos, y pedile
+  dos cosas: `Visto bueno: entregar | no entregar — <motivo en una línea>` y, si hace
+  falta, hasta tres líneas con lo que conviene resolver antes. Va primero en el
+  reporte. No bloquea la entrega: decide la persona.
 - **`loop-ship` no la disparás vos.** Toca producción: la invoca una persona. El loop
   llega hasta sugerirla.
 - Mantén la bitácora de `state.md` actualizada en cada transición para que el loop

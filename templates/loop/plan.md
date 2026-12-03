@@ -9,11 +9,13 @@
 
 ## Tareas (ordenadas por dependencia)
 - [ ] **T-001** — <título atómico>
+  - **nivel:** <junior | estandar | senior>
   - **depende_de:** —
   - **done:** <criterio verificable de "terminado">
   - **tests:** <qué pruebas deben pasar>
   - **archivos:** <rutas afectadas estimadas>
 - [ ] **T-002** — <título>
+  - **nivel:** …
   - **depende_de:** T-001
   - **done:** …
   - **tests:** …

@@ -6,7 +6,7 @@ description: >-
   registra decisiones como ADRs y elige vendors por slot de servicio. Trigger tras
   requirements-analysis o "arma el plan", "diseña la arquitectura", "desglosa en tareas".
   Es la etapa (3) del arsenal proyecto-loop.
-model: opus
+model: fable
 effort: high
 ---
 
@@ -50,6 +50,15 @@ Copia `${CLAUDE_PLUGIN_ROOT}/templates/loop/plan.md` a `.loop/plan.md` y genera
 **tareas atómicas** (`T-001`, `T-002`, …):
 - Ordenadas por **dependencia** (`depende_de`), las independientes primero.
 - Cada tarea: criterio **done** verificable, **tests** esperados, archivos estimados.
+- **Cada tarea lleva su `nivel`**, que decide con qué modelo se implementa y quién la
+  revisa (tabla en `project-loop`, sección 1.b):
+  - `junior` — documentación, configuración, textos, cambios mecánicos sin lógica nueva.
+  - `estandar` — lo normal: una rebanada vertical con su test.
+  - `senior` — autenticación, autorización, aislamiento de tenant, dinero, migraciones
+    de datos, concurrencia.
+
+  En la duda, el nivel de arriba: una tarea mal bajada a `junior` cuesta una vuelta de
+  corrección; una mal subida cuesta solo tokens.
 - Granularidad: una tarea ≈ un commit revisable. Si algo no cabe en un commit, pártelo.
 - **Cada tarea es una rebanada vertical**: pantalla + adaptador + datos + test. Nunca un
   fragmento que deje la app sin arrancar. Si algo no entra en una rebanada, partilo en

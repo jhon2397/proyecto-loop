@@ -121,21 +121,30 @@ herramienta Skill no resuelve.
   dispositivos avanza, y la deuda bloquea la entrega.
 - **`loop-actualizar`** y la plantilla que se regenera con cada tag.
 
-## Consumo de tokens (v0.8.0)
+## Consumo de tokens: el departamento
 
-Opus se reserva para lo que corre **una vez** o es de alto impacto; lo que corre **por
-tarea** va en sonnet y en subagente, para que el contexto del orquestador no crezca.
+El loop reparte los modelos como un equipo de desarrollo. La tabla completa y sus
+reglas están en [`references/departamento.md`](references/departamento.md); el validador
+la compara con el encabezado de cada skill.
 
-| Perfil | Skills / agentes |
-|--------|------------------|
-| opus · high | `requirements-analysis`, `plan-architect`, `loop-design`, `loop-presentacion`, `loop-adopt`, `security-reviewer`, `architect` |
-| opus · xhigh (solo al escalar) | `deep-debugger`, en la 2.ª vuelta roja de una tarea |
-| sonnet · subagente | `code-exec`, `loop-review`, `loop-verify`, `fix-loop` |
-| sonnet | `project-loop` (orquestador), `project-init`, `loop-rules`, `loop-ship`, `loop-pitch` |
-| haiku | `loop-status` |
+| Rol | Modelo | Qué hace |
+|-----|--------|----------|
+| gerente | fable | análisis y plan; vuelve si una tarea sigue en rojo a la 3.ª vuelta, y para el visto bueno de entrega |
+| supervisor | opus | revisa, diseña, diagnostica (`deep-debugger` en la 2.ª vuelta roja) y audita seguridad |
+| ejecutor | sonnet | implementa, corrige y verifica; `project-loop` coordina |
+| junior | haiku | estado, reglas, diagnóstico del entorno y las tareas `junior` |
 
-- Cada etapa forkeada devuelve **un resumen**; el detalle queda en `.loop/`.
-- Tope por tarea: escalado a `deep-debugger` en `iteracion = 2`, alto en `iteracion = 3`.
+Cada tarea del plan lleva un `nivel` que decide su modelo, y **revisa siempre un nivel
+arriba del que implementó**:
+
+| Nivel | Implementa y corrige | Revisa |
+|-------|----------------------|--------|
+| `junior` (docs, config, cambios mecánicos) | haiku | sonnet |
+| `estandar` | sonnet | opus |
+| `senior` (auth, dinero, migraciones, concurrencia) | opus | opus + `loop-security` |
+
+- Cada etapa que corre en subagente devuelve **un resumen**; el detalle queda en `.loop/`.
+- Tope por tarea: `deep-debugger` en `iteracion = 2`; en `iteracion = 3` decide el gerente (replantear, partir o bloquear), una sola vez.
 - `design:design-critique` corre solo en pantallas nuevas o con cambio de layout.
 - **El `model:` de una skill dura un turno.** Si la conversación sigue después (una
   respuesta tuya, una pregunta en texto), vuelve el modelo de la sesión. Por eso las

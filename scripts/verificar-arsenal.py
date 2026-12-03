@@ -17,6 +17,7 @@ LOOP = "skills/project-loop/SKILL.md"
 ESTADO = "templates/loop/state.md"
 CATALOGO = "references/ui-patterns.md"
 DEPENDENCIAS = "references/dependencias-externas.md"
+DEPARTAMENTO = "references/departamento.md"
 
 
 def frontmatter(path):
@@ -267,6 +268,35 @@ def main():
             errores.append(f"`{n}` no fija la plantilla de su respuesta")
     if "lo escribe `code-exec`, siempre" not in loop:
         errores.append("`project-loop` no reserva la implementación de tareas a code-exec")
+
+    # 16. El reparto de modelos vive en una tabla y los encabezados tienen que coincidir.
+    #     Sin esto, cambiar un modelo en un solo lado deja la tabla diciendo una cosa y el
+    #     loop corriendo otra.
+    filas_dep = re.findall(r"^\| (\w+) \| (\w+) \| (`.+) \|$", open(DEPARTAMENTO).read(), re.M)
+    if not filas_dep:
+        errores.append(f"{DEPARTAMENTO}: la tabla de roles no produjo ninguna fila")
+    repartidas = {}
+    for _, modelo, celdas in filas_dep:
+        for n in re.findall(r"`([a-z-]+)`", celdas):
+            repartidas[n] = modelo
+    agentes = {
+        os.path.basename(f)[:-3]: frontmatter(f)
+        for f in sorted(glob.glob("plugins/dev-substrate/agents/*.md"))
+    }
+    for n, modelo in sorted(repartidas.items()):
+        real = (skills.get(n) or agentes.get(n) or {}).get("model")
+        if real != modelo:
+            errores.append(f"{DEPARTAMENTO} dice `{n}` = {modelo}, y su encabezado dice {real}")
+    for n, fm in sorted({**agentes, **skills}.items()):
+        if fm.get("model") and n not in repartidas:
+            errores.append(f"`{n}` fija model: {fm['model']} y no figura en {DEPARTAMENTO}")
+    # El modelo por tarea se elige al lanzar el subagente; con `context: fork` la skill
+    # corre siempre con el de su encabezado (medido: sonnet, invocada desde haiku).
+    for n in ("code-exec", "fix-loop", "loop-review"):
+        if skills[n].get("context") == "fork":
+            errores.append(f"`{n}` lleva context: fork: su modelo dejaría de depender del nivel de la tarea")
+    if "## 1.b El departamento: qué modelo corre cada tarea" not in loop:
+        errores.append("`project-loop` no tiene la sección 1.b (el modelo según el nivel de la tarea)")
 
     if errores:
         print("FALLA:")

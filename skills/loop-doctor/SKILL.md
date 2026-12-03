@@ -6,7 +6,7 @@ description: >-
   del plugin. Trigger con "prepará esta máquina", "qué le falta al loop", "instalá lo que
   falta", "actualizá el loop". Manual: cambia la instalación de la máquina.
 argument-hint: "[instalar | actualizar]"
-model: sonnet
+model: haiku
 effort: low
 disable-model-invocation: true
 ---

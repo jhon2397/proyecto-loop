@@ -7,7 +7,6 @@ description: >-
   (4) Ejecución del arsenal proyecto-loop.
 model: sonnet
 effort: medium
-context: fork
 allowed-tools: Bash(npm run *) Bash(npx tsc *) Bash(npx eslint *) Bash(git add *) Bash(git commit *) Bash(git status *)
 ---
 

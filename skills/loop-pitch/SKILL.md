@@ -65,6 +65,12 @@ para el movimiento, en `hyperframes-animation`. Antes de construir un visual con
 propio (un gráfico, una ventana de terminal, un efecto), pasá por `hyperframes-registry`:
 hay cientos de bloques hechos y rehacerlos a mano es tiempo perdido.
 
+- **Si la pieza lleva ilustración** (apertura, cierre, una transición o un personaje),
+  su estilo sale de `${CLAUDE_PLUGIN_ROOT}/references/estilos-video.md`. Si `state.md`
+  ya tiene `estilo_video`, usá ese. Si no, preguntalo una vez con `AskUserQuestion`
+  —primero el que mejor acompaña a `aesthetic`— y anotalo en `state.md`. El cuerpo
+  siguen siendo las pantallas reales.
+
 ## 3. Checkpoint
 
 Cuando esté armado, **mostralo antes de renderizar**. El render es la parte cara: que la

@@ -10,6 +10,7 @@
 - **supabase_hosting:** self-hosted | cloud | n/a       # dónde corre Supabase en PRODUCCIÓN
 - **stack:** <p.ej. Expo/React Native + Supabase>
 - **aesthetic:** <dirección estética COMPLETA: tono, densidad, tipografía, principios (frontend-design + design-taste-frontend). No solo un color. En mobile parte de references/mobile-style.md.>
+- **estilo_video:** <estilo de references/estilos-video.md, o "sin elegir">   # lo deja loop-presentacion o loop-pitch
 - **figma:** <link y fileKey del archivo de diseño del proyecto, o "pendiente">   # lo deja loop-design
 - **autonomía:** full-auto | checkpoint-tras-review
 

@@ -94,6 +94,11 @@ que falte. No saltes directo a una skill de workflow.
 - Tokens del design system, no los de una plantilla.
 - Para el movimiento, `hyperframes-animation`, con las duraciones y curvas de los tokens
   de motion del design system: la presentación se mueve como se va a mover el producto.
+- **Si la pieza lleva ilustración** (apertura, cierre, una transición o un personaje),
+  su estilo sale de `${CLAUDE_PLUGIN_ROOT}/references/estilos-video.md`. Si `state.md`
+  ya tiene `estilo_video`, usá ese. Si no, preguntalo una vez con `AskUserQuestion`
+  —primero el que mejor acompaña a `aesthetic`— y anotalo en `state.md`. El cuerpo
+  siguen siendo las pantallas reales.
 - Antes de construir a mano un visual con nombre propio (un gráfico, un mapa, una ventana
   de dispositivo), pasá por `hyperframes-registry`.
 

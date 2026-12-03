@@ -8,7 +8,7 @@ description: >-
 effort: medium
 model: sonnet
 argument-hint: [ruta-del-proyecto]
-version: 0.11.1
+version: 0.12.0
 disable-model-invocation: true
 ---
 

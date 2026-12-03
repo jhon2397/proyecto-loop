@@ -57,6 +57,22 @@ por su nombre completo; si una falta, lo anota en `state.md` y sigue.
 `scripts/verificar-arsenal.py` falla si una skill cita otra por un nombre corto que la
 herramienta Skill no resuelve.
 
+## Novedades de v0.12.0: el departamento
+
+- **El modelo de cada tarea sale de su `nivel`.** `plan-architect` marca cada tarea como
+  `junior`, `estandar` o `senior`; `project-loop` la implementa, la corrige y la revisa
+  con el modelo que le toca, y **revisa siempre un nivel arriba**. El reparto está en
+  [`references/departamento.md`](references/departamento.md).
+- **El gerente (fable)** hace el análisis y el plan, decide qué hacer con una tarea que
+  sigue en rojo a la tercera vuelta (replantear, partir o bloquear) y da el visto bueno
+  de entrega.
+- **`ponytail` en el ciclo.** `code-exec` la invoca antes de implementar: el cambio de
+  cada tarea es el mínimo que la resuelve, y cada atajo queda anotado con `shortcut:` y
+  listado en el reporte de entrega. Se vendorea junto con `ponytail-audit`.
+- **Estilos de ilustración para video**: un catálogo de cinco, elegido una vez por
+  proyecto, para aperturas, cierres y personajes
+  ([`references/estilos-video.md`](references/estilos-video.md)).
+
 ## Novedades de v0.11.1
 
 - **Las etapas responden con una plantilla fija** de campos de una línea, no con un

@@ -31,6 +31,18 @@ Implementas **una** tarea del plan, no más, y la dejas lista para revisión.
   en `state.md`.
 
 ## 1. Implementar
+- **Tu primera acción de esta sección es una llamada a la herramienta Skill con
+  `ponytail:ponytail`.** Fija el orden en que se elige una solución: ¿hace falta? → ¿ya
+  existe en el repo? → ¿lo da la plataforma o una dependencia instalada? → el mínimo
+  código que funciona. La skill está escrita para una sesión libre y vos corrés dentro
+  del loop, así que:
+  - **El plan manda.** El criterio *done* de la tarea, sus tests esperados y, en UI, el
+    diseño y la calidad visual son lo que se pidió: no se recortan. Se recorta lo que la
+    tarea no pide.
+  - **Un atajo con límite conocido lleva su comentario** en el código:
+    `shortcut: <el límite>, <cuándo mejorarlo>`. El reporte de entrega los lista.
+  - **Tu respuesta sigue siendo la plantilla de la sección 4.** La línea de cierre que
+    pide la skill es el campo `Atajos:`.
 - Sigue las **convenciones del repo** (mira archivos vecinos: estilo, naming, imports).
 - Pasa los datos por la **capa adaptadora** de backend (no llames a Supabase directo
   desde el dominio). Nada de pagos/email hardcodeados (Tier 2 va tras interfaz).
@@ -110,6 +122,7 @@ Skill; no las menciones como texto) las skills de diseño:
   Commit: <sha corto>
   Sanity: <verde | rojo> — <qué corrió, en una línea>
   Pendiente: <una línea, o "nada">
+  Atajos: <archivo:línea de cada comentario shortcut: nuevo, o "ninguno">
   NO VERIFICADO: <skills que no corrieron, o "nada">
   Skills invocadas: <lista separada por comas, o "ninguna">
   ```

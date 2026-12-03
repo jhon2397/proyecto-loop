@@ -60,6 +60,11 @@ Copia `${CLAUDE_PLUGIN_ROOT}/templates/loop/plan.md` a `.loop/plan.md` y genera
   backlog explícito de `plan.md` **con una línea de por qué**. No se admiten huecos
   implícitos para "después": si no está en las tareas ni en el backlog, no existe.
 - Cubre las historias de `analysis.md`.
+- **Cada tarea nombra la historia o el criterio de aceptación que la pide.** Una tarea
+  que no responde a ninguno —una opción configurable, una abstracción "por si después",
+  un panel que nadie pidió— no entra al plan: va al backlog con su línea de por qué, o
+  se borra. Es el punto más barato para recortar: acá cuesta una línea; en ejecución,
+  una vuelta entera del ciclo.
 - **Si el proyecto tiene UI:** el design system y las pantallas ya vienen decididos de
   la etapa de diseño. Leé `.loop/design.md` y **desglosá las tareas por pantalla**,
   anotando en cada una el **nodo de Figma** que le corresponde y los estados que tiene

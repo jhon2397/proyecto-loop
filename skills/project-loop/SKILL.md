@@ -146,6 +146,8 @@ cuenta: el reporte de entrega lee solo `review-log.md`, así que la línea la ag
   y seguí. No la relances: una segunda vuelta cuesta lo mismo y no garantiza nada.
 - **`code-exec` con "ninguna"** en una tarea de UI, o de lógica sin UI: misma línea, con la
   skill que la tarea pedía (diseño, motion o `superpowers:test-driven-development`).
+- **`code-exec` sin `ponytail:ponytail`** en la lista: misma línea; quedó sin evaluar si
+  el cambio de la tarea es el mínimo que la resuelve.
 - **Nunca copies a la bitácora el nombre de una skill que no esté en esa línea.** Un
   resumen que dice "revisó code-review (inline)" describe una revisión propia del agente.
 
@@ -205,6 +207,11 @@ de `state.md` no lo entiende la próxima corrida.
 - **En el reporte de entrega, listá todas las líneas `NO VERIFICADO` de
   `.loop/review-log.md`**: qué revisiones no corrieron por falta de una skill externa y qué
   quedó sin evaluar. No bloquean la entrega, pero no se esconden.
+- **Listá también los atajos**: la salida de `git grep -nE '(#|//|/[*]) ?shortcut:'`, una
+  línea por comentario, o "ninguno". Son los límites conocidos que `code-exec` dejó
+  anotados; no bloquean la entrega. Sugerí además `ponytail:ponytail-audit` para auditar
+  el repo entero antes de entregar: la corre una persona, no vos, porque lee todo el
+  repo y eso no entra en este hilo.
 - **`loop-ship` no la disparás vos.** Toca producción: la invoca una persona. El loop
   llega hasta sugerirla.
 - Mantén la bitácora de `state.md` actualizada en cada transición para que el loop

@@ -153,12 +153,15 @@ def main():
         "figma:figma-design-to-code",
         "figma:figma-generate-design",
         "figma:figma-use",
+        "ponytail:ponytail",
+        "ponytail:ponytail-audit",
         "superpowers:brainstorming",
         "superpowers:test-driven-development",
     }
     NOMBRE_CORTO = {e.split(":")[1]: e for e in EXTERNAS if e.split(":")[1] != e.split(":")[0]}
     NOMBRE_CORTO.update({
         "accesslint": "accesslint:audit",
+        "ponytail": "ponytail:ponytail",
         "react-native-best-practices": "react-native-best-practices:react-native-best-practices",
     })
     sustrato = "plugins/dev-substrate"

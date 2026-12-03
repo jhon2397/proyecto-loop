@@ -57,5 +57,7 @@ están disponibles también en la nube.
 | `hyperframes` | loop-presentacion, loop-pitch | la presentación animada del producto | no — solo local |
 | `design-taste-frontend` | code-exec, loop-design, project-init, project-loop | que el diseño no parezca una plantilla | **sí** |
 | `react-native-best-practices:react-native-best-practices` | code-exec, loop-design, loop-review, project-init | rendimiento y buenas prácticas de React Native | **sí** — vendoreada se cita `react-native-best-practices` (el vendoreo reescribe el nombre) |
+| `ponytail:ponytail` | code-exec | que el cambio de la tarea sea el mínimo que la resuelve, y que cada atajo quede anotado con `shortcut:` | **sí** — vendoreada se cita `ponytail` |
+| `ponytail:ponytail-audit` | project-loop | auditoría de todo el repo antes de entregar: bugs, riesgos y código que sobra | **sí** — vendoreada se cita `ponytail-audit` |
 | `superpowers:brainstorming` | project-init, requirements-analysis | aclarar una idea vaga o dudas de producto | no |
 | `superpowers:test-driven-development` | code-exec | test que falla primero en la lógica sin UI | no |

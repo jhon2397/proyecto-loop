@@ -10,5 +10,17 @@
     "sha": "61e6e7dfdf3a8ee862254c200d751fcb1fb863dc",
     "ruta": "skills/react-native-best-practices",
     "licencia": "MIT"
+  },
+  "ponytail": {
+    "url": "https://github.com/DietrichGebert/ponytail.git",
+    "sha": "7801d061243d7b753bad0e0b3c057cd250b11755",
+    "ruta": "skills/ponytail",
+    "licencia": "MIT"
+  },
+  "ponytail-audit": {
+    "url": "https://github.com/DietrichGebert/ponytail.git",
+    "sha": "7801d061243d7b753bad0e0b3c057cd250b11755",
+    "ruta": "skills/ponytail-audit",
+    "licencia": "MIT"
   }
 }

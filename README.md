@@ -52,7 +52,7 @@ por su nombre completo; si una falta, lo anota en `state.md` y sigue.
 | `project-init` | `superpowers:brainstorming` (idea vaga), `anthropic-skills:frontend-design`, `design-taste-frontend`, `anthropic-skills:ui-ux-pro-max`, `animate`, `react-native-best-practices:react-native-best-practices` (mobile) |
 | `requirements-analysis` | `superpowers:brainstorming` (dudas de producto) |
 | `loop-design` | las tres de diseño (si no hay `aesthetic`) + `animate` para los tokens de motion |
-| `code-exec` | UI: diseño + `animate`; lógica: `superpowers:test-driven-development` |
+| `code-exec` | siempre: `ponytail:ponytail`; UI: diseño + `animate`; lógica: `superpowers:test-driven-development` |
 
 `scripts/verificar-arsenal.py` falla si una skill cita otra por un nombre corto que la
 herramienta Skill no resuelve.

@@ -42,9 +42,9 @@ Cierras el sub-bucle Test/Revisión → Corrección → Test hasta que la tarea 
 
 ## 3. Re-test
 - Vuelve a correr los tests afectados (idealmente la suite relacionada a la tarea).
-- **Si vuelve a fallar:** incrementa `iteracion` en `state.md`, dejá etapa `correccion`
-  y devolvé control. **No iteres dentro de esta corrida**: el escalado y el tope de
-  vueltas los decide `project-loop`. No avances hasta verde.
+- **Si vuelve a fallar:** dejá etapa `correccion` y devolvé control. **No iteres dentro
+  de esta corrida** y no toques `iteracion`: el contador, el escalado y el tope de
+  vueltas los lleva `project-loop`. No avances hasta verde.
 - **Si pasa:** continúa al cierre.
 
 ## 4. Commit

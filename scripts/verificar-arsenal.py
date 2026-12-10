@@ -298,6 +298,14 @@ def main():
     if "## 1.b El departamento: qué modelo corre cada tarea" not in loop:
         errores.append("`project-loop` no tiene la sección 1.b (el modelo según el nivel de la tarea)")
 
+    # 17. El contador de vueltas tiene un solo dueño. Medido: lo incrementaba `fix-loop`
+    #     solo si su re-test fallaba, y una tarea dio tres vueltas con `iteracion` en 0
+    #     porque cada verificación abría un hallazgo distinto; el tope nunca se disparó.
+    if "cada vez que despachás `fix-loop`" not in loop:
+        errores.append("`project-loop` no incrementa `iteracion` en cada despacho de fix-loop")
+    if re.search(r"increment\w+ `iteracion`", open("skills/fix-loop/SKILL.md").read()):
+        errores.append("`fix-loop` incrementa `iteracion`: el contador lo lleva solo project-loop")
+
     if errores:
         print("FALLA:")
         for e in errores:

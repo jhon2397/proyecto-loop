@@ -214,22 +214,28 @@ el alto de la tabla. No inventes otro nombre de etapa: lo que no está en la enu
 de `state.md` no lo entiende la próxima corrida.
 
 ## 3. Guardas anti-bucle infinito (escalado y tope)
-- `iteracion` vive en `state.md`: la incrementa `fix-loop` en cada vuelta y vos la
-  ponés en 0 al tomar una tarea nueva. Leela al volver de cada `loop-verify` en rojo.
-- **`iteracion = 2` y sigue en rojo → escalá.** Antes del siguiente `fix-loop`, lanzá el
+- `iteracion` vive en `state.md` y **la llevás vos**: cuenta las veces que despachaste
+  `fix-loop` para la tarea activa. La ponés en 0 al tomar una tarea nueva y le sumás 1
+  **cada vez que despachás `fix-loop`**, sea cual sea el motivo por el que la tarea
+  volvió a `correccion`: un test en rojo, un hallazgo nuevo de `loop-verify` o de
+  `loop-security`, o un re-test rojo del propio `fix-loop`. Medido: cuando la contaba
+  `fix-loop` y solo si su re-test fallaba, una tarea dio tres vueltas con el contador en
+  0, porque cada verificación abría un hallazgo distinto.
+- **Leela antes de cada despacho de `fix-loop`**, no solo al volver de un test en rojo.
+- **`iteracion = 2` y la tarea vuelve a `correccion` → escalá.** Antes del siguiente `fix-loop`, lanzá el
   agente `dev-substrate:deep-debugger` (herramienta Agent) con la tarea, el error
   principal y las rutas de los logs. Pedile solo causa raíz, evidencia (`file:line`) y
   fix propuesto, en pocas líneas. El agente es de solo lectura: **vos** guardás esa
   respuesta en `.loop/diagnostico-<TAREA>.md`, que `fix-loop` lee al arrancar. Se paga recién acá porque las vueltas anteriores ya
   descartaron lo obvio.
-- **`iteracion = 3` y sigue en rojo → decide el gerente.** Lanzá el agente
+- **`iteracion = 3` y la tarea vuelve a `correccion` → decide el gerente.** Lanzá el agente
   `dev-substrate:architect` con `model: fable` (herramienta Agent; es de solo lectura) y
   pasale la tarea, los ids de los hallazgos abiertos, el último error de test y la ruta
   de `.loop/diagnostico-<TAREA>.md`. Pedile una sola línea de decisión y, debajo, lo
   mínimo para aplicarla:
   - `replantear` + el enfoque nuevo en pocas líneas → agregalo a
-    `.loop/diagnostico-<TAREA>.md` y despachá **un** `fix-loop` más, en opus. Si el test
-    vuelve rojo, la tarea queda `[!]`.
+    `.loop/diagnostico-<TAREA>.md` y despachá **un** `fix-loop` más, en opus (`iteracion`
+    queda en 4). Si la tarea vuelve a `correccion`, queda `[!]`.
   - `partir` + las subtareas, cada una con su `done`, sus tests y su `nivel` →
     reemplazá la tarea en `plan.md` por esas subtareas, poné `iteracion` en 0 y seguí
     con la primera.

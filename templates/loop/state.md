@@ -17,7 +17,7 @@
 ## Estado actual
 - **etapa:** inicio | analisis | diseno | diseno-revision | presentacion | plan | reglas | ejecucion | revision | test | seguridad | correccion | entrega | entrega-bloqueada
 - **tarea_activa:** <id y título de la tarea de plan.md, o "—">
-- **iteracion:** <n>            # nº de vuelta del loop para la tarea activa
+- **iteracion:** <n>            # veces que se despachó fix-loop para la tarea activa; la lleva project-loop
 - **ultima_skill:** <nombre>    # qué skill escribió por última vez
 - **timestamp:** <YYYY-MM-DD>
 - **matriz_dispositivos:** <estado de los 4: listos | parcial (cuáles) | sin preparar>

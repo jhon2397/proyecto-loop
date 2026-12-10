@@ -170,7 +170,9 @@ arriba del que implementó**:
 - **El `model:` de una skill dura un turno.** Si la conversación sigue después (una
   respuesta tuya, una pregunta en texto), vuelve el modelo de la sesión. Por eso las
   skills preguntan con `AskUserQuestion`, que no cierra el turno. Para que el loop corra
-  barato de punta a punta, abrí la sesión en sonnet.
+  barato de punta a punta, abrí la sesión en sonnet: en la app de escritorio cada
+  despacho de una etapa cierra el turno, así que ahí el coordinador corre siempre con el
+  modelo de la sesión. Si no es sonnet, `project-loop` lo avisa una vez.
 
 ## Convenciones de v0.7.0
 

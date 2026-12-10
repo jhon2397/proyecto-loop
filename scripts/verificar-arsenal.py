@@ -324,6 +324,13 @@ def main():
     if ".loop/diff-<TAREA>.patch" not in seg:
         errores.append("`loop-security` no lee el diff que le deja loop-verify (no tiene shell para generarlo)")
 
+    # 19. Lo que el piloto mostró que el coordinador improvisaba: quién commitea `.loop/`
+    #     (nadie lo hacía) y cuánto responde deep-debugger (un informe entero).
+    if "git add .loop" not in loop:
+        errores.append("`project-loop` no commitea `.loop/` al cerrar una tarea")
+    if "Formato de la respuesta: estas tres líneas y nada más." not in loop:
+        errores.append("`project-loop` no le fija a deep-debugger la plantilla de su respuesta")
+
     if errores:
         print("FALLA:")
         for e in errores:

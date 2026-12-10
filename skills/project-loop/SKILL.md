@@ -91,6 +91,11 @@ Dispara la skill correspondiente y, al volver, relee `state.md` y continúa:
   1.6)—, limpia `tarea_activa`, y toma la **siguiente** tarea pendiente (deps
   satisfechas) → vuelve a `ejecucion`. Con `[d]` la corrida sigue igual: la deuda se
   salda aparte.
+- **El estado se commitea al cerrar cada tarea, y lo hacés vos.** Las etapas commitean
+  código; `.loop/` lo commiteás vos cuando una tarea queda `[x]`, `[d]` o `[!]`:
+  `git add .loop && git commit -m "chore(loop): <TAREA> <marca>"`. Sin esto, el estado
+  y los logs quedan sin commitear y una sesión nueva en otra máquina arranca de un
+  `state.md` viejo.
 - **Solo cuentan los hallazgos de la tarea**, los de `review-log.md` → Abiertos. Los de
   **Preexistentes** —defectos que ya estaban cuando la tarea los encontró— no la
   bloquean ni van a `fix-loop`: salen en el reporte de entrega.
@@ -119,6 +124,14 @@ la skill que invoca declare otro modelo). Cada despacho es una llamada:
   va con su nombre completo: `proyecto-loop:code-exec`, `proyecto-loop:fix-loop` o
   `proyecto-loop:loop-review`. El argumento es el id de la tarea; para `fix-loop`, el
   id de la tarea seguido de los ids de los hallazgos de Abiertos (`T-003 H-001 H-002`).
+
+**En la app de escritorio cada despacho con Agent corre en segundo plano y cierra tu
+turno** (medido: un fin de turno por despacho). Cuando el subagente vuelve seguís en un
+turno nuevo, que corre con el modelo de la sesión y no con el `model:` de esta skill.
+Si al volver de un despacho no estás corriendo en sonnet, decilo **una vez** en una
+línea —`Aviso: el coordinador corre en <modelo>, el de la sesión; para que corra en
+sonnet hay que cambiar el modelo de la sesión`—, anotá `coordinador en <modelo>` en la
+bitácora y seguí. No es un motivo para frenar ni para preguntar.
 
 Invocadas con Skill corren en este hilo: terminás implementando vos y el contexto de la
 tarea se queda acá el resto de la corrida.
@@ -228,9 +241,12 @@ de `state.md` no lo entiende la próxima corrida.
   0, porque cada verificación abría un hallazgo distinto.
 - **Leela antes de cada despacho de `fix-loop`**, no solo al volver de un test en rojo.
 - **`iteracion = 2` y la tarea vuelve a `correccion` → escalá.** Antes del siguiente `fix-loop`, lanzá el
-  agente `dev-substrate:deep-debugger` (herramienta Agent) con la tarea, el error
-  principal y las rutas de los logs. Pedile solo causa raíz, evidencia (`file:line`) y
-  fix propuesto, en pocas líneas. El agente es de solo lectura: **vos** guardás esa
+  agente `dev-substrate:deep-debugger` (herramienta Agent) con la tarea, las rutas de
+  los logs y el error principal —o, si los tests están en verde, los ids de los
+  hallazgos que siguen abiertos—. Cerrá el encargo con su formato, tal cual:
+  `Formato de la respuesta: estas tres líneas y nada más. Causa raíz: <una línea> ·
+  Evidencia: <hasta tres file:line> · Fix: <qué cambiar, en una línea>`. Con "en pocas
+  líneas" devolvía un informe entero. El agente es de solo lectura: **vos** guardás esa
   respuesta en `.loop/diagnostico-<TAREA>.md`, que `fix-loop` lee al arrancar. Se paga recién acá porque las vueltas anteriores ya
   descartaron lo obvio.
 - **`iteracion = 3` y la tarea vuelve a `correccion` → decide el gerente.** Lanzá el agente
@@ -241,9 +257,14 @@ de `state.md` no lo entiende la próxima corrida.
   - `replantear` + el enfoque nuevo en pocas líneas → agregalo a
     `.loop/diagnostico-<TAREA>.md` y despachá **un** `fix-loop` más, en opus (`iteracion`
     queda en 4). Si la tarea vuelve a `correccion`, queda `[!]`.
-  - `partir` + las subtareas, cada una con su `done`, sus tests y su `nivel` →
-    reemplazá la tarea en `plan.md` por esas subtareas, poné `iteracion` en 0 y seguí
-    con la primera.
+  - `partir` + las subtareas, cada una con su `done`, sus tests, su `nivel` y los ids
+    de los hallazgos abiertos que se lleva → reemplazá la tarea en `plan.md` por esas
+    subtareas, cambiá en `review-log.md` la tarea de cada hallazgo por la subtarea que
+    lo recibe, poné `iteracion` en 0 y seguí con la primera pendiente. La tarea original
+    puede quedar como una de las subtareas, con su `done` recortado. Una subtarea que el
+    gerente da por cumplida con lo ya commiteado —tiene que nombrar el commit— se marca
+    `[x]` sin despacharla. Un hallazgo abierto que el gerente no asigna a ninguna
+    subtarea va a **Preexistentes**.
   - `bloquear` + la decisión que hace falta → marcá la tarea `[!]` y reportá el bloqueo
     (hallazgos abiertos, último error de test, diagnóstico de `deep-debugger`).
 
@@ -256,7 +277,8 @@ de `state.md` no lo entiende la próxima corrida.
   ninguna tarea `[d]`**. Si queda alguna, **no entres en `entrega`**: poné
   `entrega-bloqueada` (sección 2.e), pará y reportá cuántas y cuáles —están en `.loop/deuda-dispositivos.md`— y que se saldan corriendo
   `loop-verify` en un entorno con los cuatro dispositivos. Después verificá que **el gate
-  de arranque esté verde** —la matriz de cuatro si hay mobile, la web levantada si no—.
+  de arranque esté verde** —la matriz de cuatro si hay mobile, la web levantada si es un
+  proyecto web; uno sin UI (`platform: data`, una API) no tiene gate de arranque—.
   Recién ahí pon **etapa = entrega**, resume lo hecho (tareas cerradas, ADRs, hallazgos
   resueltos) y **sugiere `engineering:deploy-checklist`**, después `loop-ship`, y
   **`loop-pitch`** si querés la presentación del producto. Sumá `documentation` y
@@ -280,4 +302,5 @@ de `state.md` no lo entiende la próxima corrida.
 - **`loop-ship` no la disparás vos.** Toca producción: la invoca una persona. El loop
   llega hasta sugerirla.
 - Mantén la bitácora de `state.md` actualizada en cada transición para que el loop
-  sea siempre reanudable.
+  sea siempre reanudable. Al llegar a `entrega` o a `entrega-bloqueada`, commiteá
+  `.loop/` igual que al cerrar una tarea.

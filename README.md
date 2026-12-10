@@ -66,6 +66,11 @@ herramienta Skill no resuelve.
 - **El gerente (fable)** hace el análisis y el plan, decide qué hacer con una tarea que
   sigue en rojo a la tercera vuelta (replantear, partir o bloquear) y da el visto bueno
   de entrega.
+- **Hallazgos preexistentes aparte.** Un hallazgo bloquea una tarea solo si su diff lo
+  introduce o lo empeora. Lo que ya estaba va a la sección **Preexistentes** de
+  `review-log.md`: no lo corrige `fix-loop` y sale en el reporte de entrega.
+- **El tope de vueltas lo lleva `project-loop`**: cuenta cada despacho de `fix-loop`,
+  sea cual sea el motivo.
 - **`ponytail` en el ciclo.** `code-exec` la invoca antes de implementar: el cambio de
   cada tarea es el mínimo que la resuelve, y cada atajo queda anotado con `shortcut:` y
   listado en el reporte de entrega. Se vendorea junto con `ponytail-audit`.

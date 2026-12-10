@@ -78,8 +78,8 @@ Dispara la skill correspondiente y, al volver, relee `state.md` y continúa:
 | reglas | `loop-rules` (saltear si `.claude/rules/` ya tiene contenido) | ejecucion |
 | ejecucion | `code-exec` (siguiente tarea) | revision |
 | revision | `loop-review` (subagente: `engineering:code-review` y, si la tarea es de UI, los revisores de diseño/a11y) → hallazgos a `review-log.md` | test |
-| test | `loop-verify` | correccion si rojo · si verde y la tarea es `senior` o toca auth/tenant/dinero/secretos → seguridad · si no, cerrar tarea |
-| seguridad | `loop-security` | correccion si hay hallazgos, si no cerrar tarea |
+| test | `loop-verify` | la etapa que `loop-verify` deja en `state.md`: correccion si rojo o si quedan hallazgos en Abiertos · seguridad si verde, sin hallazgos, y la tarea es `senior` o su diff toca un área sensible · si no, cerrar tarea |
+| seguridad | `loop-security` | correccion si hay hallazgos de la tarea, si no cerrar tarea |
 | correccion | `fix-loop` | test (reverificar) |
 | entrega-bloqueada | — **alto**: no queda tarea ejecutable, pero hay `[d]`, `[!]` o decisiones abiertas. Listá qué bloquea y qué hace falta para destrabarlo | ejecucion o test cuando algo se destrabe · entrega cuando no quede nada |
 
@@ -91,6 +91,9 @@ Dispara la skill correspondiente y, al volver, relee `state.md` y continúa:
   1.6)—, limpia `tarea_activa`, y toma la **siguiente** tarea pendiente (deps
   satisfechas) → vuelve a `ejecucion`. Con `[d]` la corrida sigue igual: la deuda se
   salda aparte.
+- **Solo cuentan los hallazgos de la tarea**, los de `review-log.md` → Abiertos. Los de
+  **Preexistentes** —defectos que ya estaban cuando la tarea los encontró— no la
+  bloquean ni van a `fix-loop`: salen en el reporte de entrega.
 - **Revisión secuencial, no simultánea:** la hace `loop-review` dentro de su subagente,
   un revisor por vez, con output a `review-log.md`. Vos recibís solo el resumen.
 
@@ -111,10 +114,11 @@ la skill que invoca declare otro modelo). Cada despacho es una llamada:
 
 - `subagent_type: general-purpose` y `model:` el de la tabla para esa etapa y ese nivel.
 - El prompt, tal cual: `Tu primera acción es invocar con la herramienta Skill la skill
-  <etapa>, con este argumento: <el que le pasarías a la etapa>. Seguila de punta a
+  <etapa>, con este argumento: <argumento>. Seguila de punta a
   punta. Tu respuesta final es la plantilla que esa skill fija, y nada más.` La etapa
   va con su nombre completo: `proyecto-loop:code-exec`, `proyecto-loop:fix-loop` o
-  `proyecto-loop:loop-review`.
+  `proyecto-loop:loop-review`. El argumento es el id de la tarea; para `fix-loop`, el
+  id de la tarea seguido de los ids de los hallazgos de Abiertos (`T-003 H-001 H-002`).
 
 Invocadas con Skill corren en este hilo: terminás implementando vos y el contexto de la
 tarea se queda acá el resto de la corrida.
@@ -158,8 +162,9 @@ trabajo a mano**: es un error de empaquetado del arsenal. Pará y reportalo.
   devuelve más que eso, trabajá con los campos y no copies el resto a la bitácora ni a
   los argumentos de la etapa siguiente.
 - **`loop-security` es de solo lectura.** Sus líneas de hallazgo las registrás vos en
-  `.loop/review-log.md` → **Abiertos**, tal cual vienen, con el siguiente id `H-00X`.
-  A `fix-loop` le pasás los ids, no el texto.
+  `.loop/review-log.md`, tal cual vienen, con el siguiente id `H-00X` y la tarea de su
+  primera línea: las marcadas `de la tarea` en **Abiertos**, las `preexistente` en
+  **Preexistentes**. A `fix-loop` le pasás los ids de Abiertos, no el texto.
 
 ## 2.d Lo que una etapa dice que corrió, se comprueba
 `code-exec` y `loop-review` cierran su resumen con la línea
@@ -259,6 +264,8 @@ de `state.md` no lo entiende la próxima corrida.
 - **En el reporte de entrega, listá todas las líneas `NO VERIFICADO` de
   `.loop/review-log.md`**: qué revisiones no corrieron por falta de una skill externa y qué
   quedó sin evaluar. No bloquean la entrega, pero no se esconden.
+- **Listá los hallazgos de Preexistentes** de `.loop/review-log.md`, una línea cada uno:
+  son defectos que ya estaban y nadie corrigió. Cada uno es candidato a tarea.
 - **Listá también los atajos**: la salida de `git grep -nE '(#|//|/[*]) ?shortcut:'`, una
   línea por comentario, o "ninguno". Son los límites conocidos que `code-exec` dejó
   anotados; no bloquean la entrega. Sugerí además `ponytail:ponytail-audit` para auditar

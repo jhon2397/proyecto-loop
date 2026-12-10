@@ -17,8 +17,11 @@ autenticación · autorización · `tenant_id` / RLS · dinero · secretos y con
 entrada externa · webhooks · subida de archivos · operaciones privilegiadas.
 
 ## 1. Alcance
-Lee el diff de la tarea activa (`git diff` del último commit) y el código
-directamente afectado. No audites el repo entero: esto es revisión de un cambio.
+Lee `.loop/diff-<TAREA>.patch`, que deja `loop-verify`, y el código directamente
+afectado. No tenés shell: no intentes generar el diff. Si el archivo no está, revisá los
+archivos que la tarea declara en `.loop/plan.md` y cerrá la primera línea de tu respuesta
+con `(sin diff: revisé los archivos declarados)`. No audites el repo entero: esto es
+revisión de un cambio.
 
 ## 2. Revisión
 Separa siempre:
@@ -41,18 +44,23 @@ revisión, que quedaban en el contexto del orquestador el resto de la corrida).
 
 ```
 Seguridad: <id de la tarea> — <sin hallazgos | N hallazgos materiales>
-- <alta|media|baja> · <archivo:línea> · <qué se puede hacer y con qué precondición> · <fix>
+- <alta|media|baja> · <de la tarea|preexistente> · <archivo:línea> · <qué se puede hacer y con qué precondición> · <fix>
 Endurecimiento opcional: <hasta dos ideas en una línea, o "nada">
 ```
 
-Una línea por hallazgo material, verificado o probable; decí cuál es. Sin encabezados, sin
+Una línea por hallazgo material, verificado o probable; decí cuál es. Un hallazgo es
+`de la tarea` solo si su diff lo introduce o lo empeora; si ya estaba, es `preexistente`.
+La primera línea termina en el conteo: sin oraciones después, y sin contar cómo
+revisaste. Sin encabezados, sin
 tablas, sin el razonamiento que te llevó ahí, sin listar lo que revisaste y estaba bien.
 Si no hay nada material, la respuesta son dos líneas.
 
 ## 4. Cierre
-- Con hallazgos → `project-loop` los registra en `review-log.md` con id `H-00X` y pasa a
-  `etapa = correccion`.
-- Sin hallazgos → la tarea puede cerrarse.
+- Con hallazgos `de la tarea` → `project-loop` los registra en `review-log.md` →
+  Abiertos con id `H-00X` y pasa a `etapa = correccion`.
+- Los `preexistente` → `project-loop` los registra en **Preexistentes**. No mandan la
+  tarea a corrección.
+- Sin hallazgos de la tarea → la tarea puede cerrarse.
 
 ## Nota de implementación
 Esta skill forkea al subagente `dev-substrate:security-reviewer` (opus, solo lectura).

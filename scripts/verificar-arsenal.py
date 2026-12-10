@@ -306,6 +306,24 @@ def main():
     if re.search(r"increment\w+ `iteracion`", open("skills/fix-loop/SKILL.md").read()):
         errores.append("`fix-loop` incrementa `iteracion`: el contador lo lleva solo project-loop")
 
+    # 18. Un hallazgo bloquea una tarea solo si es de esa tarea. Medido: sin la sección
+    #     Preexistentes, una tarea de documentación dio cuatro vueltas de corrección
+    #     arreglando defectos de otra tarea en código que el plan decía no tocar.
+    if "## Preexistentes" not in open("templates/loop/review-log.md").read():
+        errores.append("templates/loop/review-log.md no tiene la sección Preexistentes")
+    for n in ("loop-review", "loop-verify", "loop-security", "fix-loop", "project-loop"):
+        if "**Preexistentes**" not in open(f"skills/{n}/SKILL.md").read():
+            errores.append(f"`{n}` no separa los hallazgos preexistentes de los de la tarea")
+    #     Qué manda una tarea a seguridad se decide con una sola lista, la de loop-security.
+    seg = open("skills/loop-security/SKILL.md").read()
+    areas = re.search(r"^autenticación · .+?\.$", seg, re.M | re.S)
+    if not areas:
+        errores.append("`loop-security` no enumera sus áreas (¿cambió el formato de la lista?)")
+    elif areas.group(0) not in open("skills/loop-verify/SKILL.md").read():
+        errores.append("`loop-verify` no usa la misma lista de áreas que `loop-security`")
+    if ".loop/diff-<TAREA>.patch" not in seg:
+        errores.append("`loop-security` no lee el diff que le deja loop-verify (no tiene shell para generarlo)")
+
     if errores:
         print("FALLA:")
         for e in errores:

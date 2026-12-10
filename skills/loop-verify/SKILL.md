@@ -134,6 +134,12 @@ prometía no es una tarea terminada.
 - **Verde** = comando ejecutado + exit 0 + los tests esperados presentes. Nada más cuenta.
 - **Rojo** → registra los hallazgos en `.loop/review-log.md`, pon `etapa = correccion`
   y devuelve control para que entre `fix-loop`.
+- **Verde con hallazgos en Abiertos** (los dejó la revisión, o los encontraste al cotejar
+  el `done`) → el veredicto sigue siendo verde, porque habla de lo que ejecutaste, y la
+  etapa pasa igual a `correccion`: una tarea no cierra con hallazgos abiertos.
+- **Lo que registres vos sigue la regla de la revisión**: es de la tarea solo si su diff
+  lo introduce o lo empeora. Lo que ya estaba va a **Preexistentes** (si la sección no
+  existe, creala), con `encontrado en: <tarea>`, y no manda la tarea a `correccion`.
 - **Deuda** (`[d]`) → solo cuando el entorno no puede correr los cuatro dispositivos y
   el resto quedó verde. Ver 1.6.
 
@@ -157,6 +163,15 @@ Falta: <qué impide el verde, en una línea, o "nada">
 Sin encabezados, sin listas, sin negritas, sin frases de apertura ni de cierre. Cada campo
 ocupa **una línea**. Nunca pegues la salida de los tests en la respuesta: está en los logs.
 
-Si la tarea quedó verde y toca autenticación, autorización, `tenant_id`/RLS, dinero,
-secretos o entrada externa, la siguiente etapa es **seguridad** (`loop-security`),
-no cerrar la tarea.
+Si la tarea quedó verde y sin hallazgos en Abiertos, la siguiente etapa es **seguridad**
+(`loop-security`), y no cerrar la tarea, cuando es de nivel `senior` o **su diff** toca
+alguna de estas áreas:
+
+autenticación · autorización · `tenant_id` / RLS · dinero · secretos y configuración ·
+entrada externa · webhooks · subida de archivos · operaciones privilegiadas.
+
+Cuenta el diff, no el tema: una tarea que solo documenta un endpoint no toca entrada
+externa. Antes de pasarla a seguridad, dejá el diff de la tarea en
+`.loop/diff-<TAREA>.patch`: el revisor de seguridad es de solo lectura y no puede
+generarlo. El diff va desde antes del primer commit de la tarea hasta `HEAD`; los commits
+de una tarea llevan su id entre paréntesis (`feat(T-00X): …`, `fix(T-00X): …`).

@@ -54,6 +54,12 @@ con su nombre. Nada más cuenta.
 ## 2. Registrar
 - Cada hallazgo va a `.loop/review-log.md` → **Abiertos**, con id `H-00X`, severidad,
   fuente, `file:line` y fix sugerido.
+- **Un hallazgo es de la tarea solo si su diff lo introduce o lo empeora.** Un defecto
+  que ya estaba —en código o texto que el diff no toca, o que toca sin cambiarle el
+  comportamiento— es preexistente: va a `.loop/review-log.md` → **Preexistentes** (si la
+  sección no existe, creala), con su id y `encontrado en: <tarea>`. No bloquea la tarea
+  ni lo corrige `fix-loop`; sale en el reporte de entrega. Medido: sin esta separación,
+  una tarea de documentación terminó cambiando el código que documentaba.
 - Unificá duplicados entre revisores: un mismo problema reportado por dos fuentes es
   **un** hallazgo.
 - Descartá lo que sea estilo puro que el linter ya cubre.
@@ -65,6 +71,7 @@ con su nombre. Nada más cuenta.
   ```
   Revisión: <id de la tarea> — <Approve | Request Changes>
   Hallazgos: <n> altos, <n> medios, <n> bajos — <ids H-0XX a H-0YY>
+  Preexistentes: <ids, o "ninguno">
   <una línea por cada hallazgo alto o medio: "H-0XX (media): qué pasa, en una frase">
   NO VERIFICADO: <revisores que no corrieron, o "nada">
   Skills invocadas: <lista separada por comas, o "ninguna">

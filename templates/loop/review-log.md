@@ -9,5 +9,10 @@
   - **detalle:** <qué está mal, file:line>
   - **fix sugerido:** <acción>
 
+## Preexistentes
+> Defectos que ya estaban antes de la tarea que los encontró. No bloquean esa tarea ni
+> los corrige `fix-loop`: salen en el reporte de entrega, como candidatos a tarea.
+- **H-00X** · severidad: … · encontrado en: T-00X · <qué está mal, file:line>
+
 ## Cerrados
 - [x] **H-000** · <resumen> · fix: <commit/descr> · verificado por: <test>

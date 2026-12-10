@@ -20,7 +20,8 @@ Cierras el sub-bucle Test/Revisión → Corrección → Test hasta que la tarea 
 
 ## 0. Reanudar
 - Lee `.loop/state.md`, `.loop/review-log.md` y la última salida de tests.
-- Identifica la `tarea_activa` y sus hallazgos abiertos (`H-00X`).
+- Identifica la `tarea_activa` y sus hallazgos en **Abiertos** (`H-00X`). Los de
+  **Preexistentes** no son tuyos: no los corrijas.
 - Si existe `.loop/diagnostico-<TAREA>.md`, léelo primero: es el diagnóstico de
   `dev-substrate:deep-debugger` que el orquestador pidió al escalar. Partí de su causa
   raíz en vez de volver a investigar desde cero.
@@ -34,6 +35,11 @@ Cierras el sub-bucle Test/Revisión → Corrección → Test hasta que la tarea 
 ## 2. Corregir
 - Para cada hallazgo, aplica el fix mínimo y correcto (no refactors oportunistas
   salvo que el hallazgo lo pida).
+- **El fix no sale de la tarea.** Se corrige lo que el diff de la tarea introdujo. Si la
+  única forma de cerrar un hallazgo es cambiar un comportamiento que ya existía antes de
+  la tarea, estaba mal clasificado: movelo a **Preexistentes** con una línea de por qué,
+  y no lo corrijas. Si el hallazgo es que un texto de la tarea no coincide con el código,
+  se corrige el texto.
 - Para **fallos no obvios** (intermitentes, "funciona en local pero no en CI",
   causa poco clara) usa el método de 4 fases de Superpowers o `engineering:debug`:
   reproducir → aislar → diagnosticar → corregir. No adivines.
